@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <title>ZenStream</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-auto">
+  <div id="app">
+    <header class="topbar">
+      <div class="title">
+        <span id="greeting">Welcome</span>
+        <small id="todayDate"></small>
+      </div>
+      <div class="status">
+        <div id="sleepBadge" class="chip hidden">⏳ <span id="sleepLeft"></span></div>
+        <div id="playingBadge" class="chip hidden">● Live</div>
+      </div>
+    </header>
+
+    <main id="slider" class="slider" aria-live="polite">
+      <!-- Panel 1: Player -->
+      <section class="panel" aria-labelledby="panel1-title">
+        <div class="hero">
+          <div class="hero-illustration" aria-hidden="true">
+            <!-- decorative SVG background handled by CSS -->
+          </div>
+          <div class="hero-content">
+            <h1 id="panel1-title">Lecteur</h1>
+            <div id="currentStation" class="station-title">Aucun flux</div>
+            <div class="player">
+              <button id="playBtn" class="btn primary" aria-label="Lecture">▶</button>
+              <div class="knob-wrapper">
+                <input id="volumeKnob" type="range" min="0" max="100" value="75" aria-label="Volume" />
+                <div class="knob-face">
+                  <div class="knob-mark"></div>
+                </div>
+                <div class="knob-legend">
+                  <span>Min</span><span>Volume</span><span>Max</span>
+                </div>
+              </div>
+            </div>
+            <audio id="audio" preload="none" playsinline x-webkit-airplay="allow" webkit-playsinline></audio>
+            <div class="meta">
+              <div id="metaText">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="list-header">
+          <h2>Vos flux</h2>
+          <div class="list-actions">
+            <button id="prevStation" class="icon-btn" title="Précédent" aria-label="Flux précédent">⟨</button>
+            <button id="nextStation" class="icon-btn" title="Suivant" aria-label="Flux suivant">⟩</button>
+          </div>
+        </div>
+        <ul id="stationList" class="station-list" aria-label="Stations sauvegardées"></ul>
+
+        <div class="quick-actions">
+          <button id="sleepBtn" class="btn ghost">Minuteur sommeil</button>
+          <button id="stopBtn" class="btn ghost">Stop</button>
+        </div>
+      </section>
+
+      <!-- Panel 2: Library / Settings -->
+      <section class="panel" aria-labelledby="panel2-title">
+        <h1 id="panel2-title">Bibliothèque</h1>
+        <form id="addForm" class="card">
+          <h3>Ajouter / Éditer un flux</h3>
+          <div class="fields">
+            <label>Nom<input type="text" id="nameInput" required placeholder="Radio FIP" /></label>
+            <label>URL<input type="url" id="urlInput" required placeholder="http://example.com/stream.mp3" /></label>
+            <label>Type
+              <select id="typeInput">
+                <option value="audio/mpeg">MP3</option>
+                <option value="audio/aacp">AAC</option>
+              </select>
+            </label>
+            <label class="inline"><input type="checkbox" id="favInput" /> Favori</label>
+          </div>
+          <div class="row">
+            <button type="submit" class="btn primary">Enregistrer</button>
+            <button type="button" id="resetForm" class="btn">Annuler</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3>Gestion</h3>
+          <div class="row wrap">
+            <button id="exportBtn" class="btn">Exporter (.jison)</button>
+            <label class="btn file">
+              Importer
+              <input id="importInput" type="file" accept=".json,.jison,application/json" />
+            </label>
+            <button id="defaultsBtn" class="btn ghost">Recharger par défaut</button>
+            <button id="clearBtn" class="btn danger">Tout effacer</button>
+          </div>
+          <p class="small">Astuce : touchez un élément de la liste ci‑dessous pour le charger, ☆ pour le favori, ▲/▼ pour réordonner, ✎ pour éditer, 🗑 pour supprimer.</p>
+          <ul id="manageList" class="manage-list"></ul>
+        </div>
+      </section>
+
+      <!-- Panel 3: Advanced -->
+      <section class="panel" aria-labelledby="panel3-title">
+        <h1 id="panel3-title">Avancé</h1>
+        <div class="card">
+          <h3>Réseau & compatibilité</h3>
+          <label class="inline"><input type="checkbox" id="forceHttp" /> Forcer HTTP si possible (⚠︎ nécessite que l’app soit ouverte via <em>http://</em>)</label>
+          <label class="inline"><input type="checkbox" id="autoplayOnSelect" checked /> Lecture automatique lors de la sélection</label>
+          <label class="inline"><input type="checkbox" id="bufferAuto" /> Précharger le flux (risque data)</label>
+          <p id="httpHint" class="hint"></p>
+        </div>
+        <div class="card">
+          <h3>Ambiance</h3>
+          <div class="row">
+            <label>Thème
+              <select id="themeSelect">
+                <option value="auto">Automatique</option>
+                <option value="dawn">Aube</option>
+                <option value="day">Jour</option>
+                <option value="dusk">Crépuscule</option>
+                <option value="night">Nuit</option>
+              </select>
+            </label>
+            <label>Volume initial
+              <input id="defaultVolume" type="range" min="0" max="100" value="75" />
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>A propos</h3>
+          <p class="small">Ajoutez cette page à votre écran d’accueil pour un comportement proche d’une app. Les contrôles système iOS (écran verrouillé, AirPlay) sont pris en charge via l’API Media Session.</p>
+          <p class="small">En cas d’échec de lecture d’un flux en <strong>http://</strong> depuis une page en <strong>https://</strong>, ouvrez l’app en <em>http://</em> (contenu mixte bloqué par le navigateur).</p>
+          <button id="openHttp" class="btn">Ouvrir la version HTTP</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Navigation">
+      <button class="tab active" data-index="0" aria-label="Lecteur">🏠</button>
+      <button class="tab" data-index="1" aria-label="Bibliothèque">☾</button>
+      <button class="tab" data-index="2" aria-label="Avancé">⚙</button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
