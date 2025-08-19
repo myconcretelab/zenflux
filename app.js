@@ -5,7 +5,7 @@ const $$ = sel => Array.from(document.querySelectorAll(sel));
 const audio = $('#audio');
 const playBtn = $('#playBtn');
 const stopBtn = $('#stopBtn');
-const volumeKnob = $('#volumeKnob');
+const volumeSlider = $('#volumeSlider');
 const stationList = $('#stationList');
 const manageList = $('#manageList');
 const nameInput = $('#nameInput');
@@ -196,23 +196,17 @@ function pause(){ audio.pause(); playBtn.textContent='▶'; playingBadge.classLi
 playBtn.addEventListener('click', ()=> audio.paused ? play() : pause());
 stopBtn.addEventListener('click', ()=>{ pause(); audio.src=''; metaText.textContent='—'; });
 
-// Volume knob: map 0..100 to angle -135..135
-function setKnobAngle(val){
-  const angle = -135 + (val/100)*270;
-  $('.knob-face').style.transform = `rotate(${angle}deg)`;
-}
-volumeKnob.addEventListener('input', e => {
+// Volume slider
+volumeSlider.addEventListener('input', e => {
   const v = e.target.value|0;
-  setKnobAngle(v);
   audio.volume = v/100;
   save('volume', v);
 });
 // init volume
 const savedVol = load('volume', 75);
-volumeKnob.value = savedVol;
+volumeSlider.value = savedVol;
 defaultVolume.value = savedVol;
 audio.volume = savedVol/100;
-setKnobAngle(savedVol);
 defaultVolume.addEventListener('input', e=> save('volume', e.target.value|0));
 
 // Add/Edit form
